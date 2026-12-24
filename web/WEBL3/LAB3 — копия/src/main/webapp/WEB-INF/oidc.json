@@ -1,0 +1,9 @@
+{
+  "realm": "lab3",
+  "auth-server-url": "http://localhost:8090",
+  "ssl-required": "external",
+  "resource": "lab3-app",
+  "public-client": true,
+  "principal-attribute": "preferred_username",
+  "use-resource-role-mappings": false
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <welcome-file-list>
+        <welcome-file>controller</welcome-file>
+    </welcome-file-list>
+
+    <login-config>
+        <auth-method>OIDC</auth-method>
+    </login-config>
+
+    <security-role>
+        <role-name>user</role-name>
+    </security-role>
+    <security-role>
+        <role-name>admin</role-name>
+    </security-role>
+
+    <!-- Статика без входа: css/js должны отдаваться без редиректа на Keycloak -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>static</web-resource-name>
+            <url-pattern>/css/*</url-pattern>
+            <url-pattern>/js/*</url-pattern>
+        </web-resource-collection>
+    </security-constraint>
+
+    <!-- Всё остальное требует входа с ролью user или admin -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>protected</web-resource-name>
+            <url-pattern>/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+            <role-name>admin</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <!-- Единственное место, где код приложения узнаёт имена ролей -->
+    <context-param>
+        <param-name>role.admin</param-name>
+        <param-value>admin</param-value>
+    </context-param>
+    <context-param>
+        <param-name>role.user</param-name>
+        <param-value>user</param-value>
+    </context-param>
+</web-app>
