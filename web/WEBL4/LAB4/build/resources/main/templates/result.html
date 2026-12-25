@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат проверки — лаба 4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header id="header">
+    <h1>Лабораторная работа №4</h1>
+    <p class="student-info">
+        Фетисов Максим Владимирович · P3210 · вариант <span class="variant-highlight">654346</span>
+    </p>
+    <nav class="header-nav">
+        <a class="btn-ghost" th:href="@{/form}">← К форме</a>
+        <a class="btn-ghost" th:href="@{/stats}">Общая статистика</a>
+    </nav>
+</header>
+
+<main class="layout narrow">
+
+    <section class="card">
+        <h2>Результат проверки</h2>
+
+        <table th:if="${lastResult}">
+            <thead>
+            <tr><th>X</th><th>Y</th><th>R</th><th>Время проверки</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td th:text="${lastResult.x}">0</td>
+                <td th:text="${lastResult.y}">0</td>
+                <td th:text="${lastResult.r}">0</td>
+                <td th:text="${lastResult.checkTime}">—</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${lastResult}"
+             class="verdict"
+             th:classappend="${lastResult.hit} ? 'hit' : 'miss'"
+             th:text="${lastResult.hit} ? 'Попадание' : 'Промах'">
+            —
+        </div>
+
+        <!-- Canvas с результатом -->
+        <div class="canvas-card" th:if="${lastResult}">
+            <canvas id="result-canvas" width="340" height="340"
+                    th:attr="data-x=${lastResult.x}, data-y=${lastResult.y},
+                             data-r=${lastResult.r}, data-hit=${lastResult.hit}"></canvas>
+            <p class="legend-caption">
+                Область при R = <span th:text="${lastResult.r}">0</span>;
+                точка окрашена по вердикту.
+            </p>
+            <div class="legend">
+                <span class="legend-item">I — треугольник</span>
+                <span class="legend-item">IV — четверть круга</span>
+                <span class="legend-item">III — прямоугольник</span>
+            </div>
+        </div>
+
+        <div class="result-actions">
+            <a class="btn-primary btn-inline" th:href="@{/form}">Новая проверка</a>
+            <a class="btn-ghost" th:href="@{/stats}">Общая статистика</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Сводка состояния</h2>
+        <p class="hint">данные из Bean-компоненты PointStore</p>
+        <table>
+            <tbody>
+            <tr><td>Всего точек</td><td th:text="${total}">0</td></tr>
+            <tr><td>Попаданий</td><td th:text="${hits}">0</td></tr>
+            <tr><td>Промахов</td><td th:text="${misses}">0</td></tr>
+            <tr><td>Последняя очистка</td><td th:text="${lastClear}">—</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

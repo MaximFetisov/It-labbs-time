@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка точки — лаба 4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header id="header">
+    <h1>Лабораторная работа №4</h1>
+    <p class="student-info">
+        Фетисов Максим Владимирович · P3210 · вариант <span class="variant-highlight">654346</span>
+    </p>
+    <nav class="header-nav">
+        <a class="btn-ghost" th:href="@{/stats}">← Общая статистика</a>
+    </nav>
+</header>
+
+<div id="error-message" class="error-banner"
+     th:classappend="${error} ? 'visible' : ''"
+     th:text="${error}"></div>
+
+<main class="layout">
+
+    <!-- Форма ввода -->
+    <section class="card form-card">
+        <h2>Ввод точки</h2>
+        <form id="check-form" th:action="@{/check}" method="post">
+
+            <div class="field">
+                <label for="x-input">Координата X <span class="hint">(число от -3 до 5)</span></label>
+                <input type="text" id="x-input" name="x" placeholder="например, 1.5" autocomplete="off">
+            </div>
+
+            <fieldset class="field">
+                <legend>Координата Y <span class="hint">(отметьте одно значение)</span></legend>
+                <div class="chips">
+                    <label class="chip" th:each="yv : ${yValues}">
+                        <input type="checkbox" name="y" th:value="${yv}">
+                        <span th:text="${yv}">0</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="field">
+                <label for="r-input">Радиус R <span class="hint">(число от 1 до 4, по умолчанию 2)</span></label>
+                <input type="text" id="r-input" name="r" th:value="${rValue}"
+                       placeholder="например, 2" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn-primary">Проверить попадание</button>
+        </form>
+    </section>
+
+    <!-- Canvas -->
+    <section class="card canvas-card">
+        <canvas id="graph" width="420" height="420"></canvas>
+        <p id="canvas-message">Клик по графику отправит точку на проверку.</p>
+
+        <form id="canvas-form" th:action="@{/check}" method="post" style="display:none;">
+            <input type="hidden" id="cx" name="x">
+            <input type="hidden" id="cy" name="y">
+            <input type="hidden" id="cr" name="r">
+        </form>
+    </section>
+
+    <!-- История -->
+    <section class="card history-card">
+        <div class="results-header">
+            <h2>История проверок</h2>
+            <span class="hint">клик по строке — показать точку · ✕ — удалить</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>X</th><th>Y</th><th>R</th><th>Попадание</th><th>Время</th><th></th></tr>
+                </thead>
+                <tbody id="history-body">
+                <tr class="hist-row"
+                    th:each="res : ${results}"
+                    th:attr="data-id=${res.id}, data-x=${res.x}, data-y=${res.y},
+                                 data-r=${res.r}, data-hit=${res.hit}"
+                    th:classappend="${res.hit} ? 'hit-yes' : 'hit-no'">
+                    <td th:text="${res.x}">0</td>
+                    <td th:text="${res.y}">0</td>
+                    <td th:text="${res.r}">0</td>
+                    <td th:text="${res.hit} ? 'Да' : 'Нет'">—</td>
+                    <td th:text="${res.checkTime}">—</td>
+                    <td>
+                        <button type="button" class="del-btn" title="Удалить точку">✕</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Скрытая форма удаления -->
+        <form id="delete-form" th:action="@{/delete}" method="post" style="display:none;">
+            <input type="hidden" id="del-id" name="id">
+            <input type="hidden" id="del-r" name="r">
+        </form>
+    </section>
+
+</main>
+
+<!-- Модалка подтверждения удаления -->
+<div id="confirm-modal" class="modal-overlay" style="display:none;">
+    <div class="modal">
+        <h3>Подтверждение удаления</h3>
+        <p id="modal-message">Удалить точку?</p>
+        <div class="modal-actions">
+            <button type="button" id="modal-cancel" class="btn-ghost">Отмена</button>
+            <button type="button" id="modal-ok" class="btn-danger">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика — лаба 4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header id="header">
+    <h1>Лабораторная работа №4</h1>
+    <p class="student-info">
+        Фетисов Максим Владимирович · P3210 · вариант <span class="variant-highlight">654346</span>
+    </p>
+    <nav class="header-nav">
+        <a class="btn-ghost" th:href="@{/form}">К форме проверки</a>
+    </nav>
+</header>
+
+<main class="layout narrow">
+    <section class="card">
+        <h2>Общая статистика</h2>
+        <table>
+            <tbody>
+            <tr><td>Всего точек</td><td th:text="${total}">0</td></tr>
+            <tr><td>Попаданий</td><td th:text="${hits}">0</td></tr>
+            <tr><td>Промахов</td><td th:text="${misses}">0</td></tr>
+            <tr><td>Последняя очистка</td><td th:text="${lastClear}">—</td></tr>
+            </tbody>
+        </table>
+
+        <form id="clear-form" th:action="@{/clear}" method="post" style="margin-top:18px;">
+            <button type="button" id="clear-btn" class="btn-danger">Очистить состояние</button>
+        </form>
+    </section>
+</main>
+
+<!-- Модальное окно подтверждения (без браузерных диалогов) -->
+<div id="confirm-modal" class="modal-overlay" style="display:none;">
+    <div class="modal">
+        <h3>Подтверждение очистки</h3>
+        <p id="modal-message">Очистить все точки?</p>
+        <div class="modal-actions">
+            <button type="button" id="modal-cancel" class="btn-ghost">Отмена</button>
+            <button type="button" id="modal-ok" class="btn-danger">Очистить</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

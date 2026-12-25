@@ -1,0 +1,82 @@
+**Этап 2. Проверка хранения данных в PostgreSQL**
+
+База данных: `task15`
+
+### Проверка 1. Соответствие Session ID и UUID в атрибуте HTTP-сессии
+
+SQL-запрос:
+
+```sql
+SELECT
+    s.session_id,
+    a.attribute_name,
+    convert_from(substring(a.attribute_bytes FROM 8 FOR 36), 'UTF8') AS stored_uuid
+FROM spring_session s
+JOIN spring_session_attributes a
+    ON s.primary_id = a.session_primary_id
+WHERE s.session_id = 'c34592a0-2a9e-4611-8b05-9bf46026c64c'
+  AND a.attribute_name = 'testDataRef';
+```
+
+Результат:
+
+```text
+              session_id              | attribute_name |             stored_uuid
+--------------------------------------+----------------+--------------------------------------
+ c34592a0-2a9e-4611-8b05-9bf46026c64c | testDataRef    | f12d9127-1f1d-4ec3-8ca2-9d015f841e64
+(1 row)
+```
+
+### Проверка 2. Наличие исходных данных в отдельной таблице
+
+SQL-запрос:
+
+```sql
+SELECT opaque_id, mark, secret
+FROM private_session_data
+WHERE opaque_id = 'f12d9127-1f1d-4ec3-8ca2-9d015f841e64';
+```
+
+Результат:
+
+```text
+              opaque_id               |  mark  |       secret
+--------------------------------------+--------+--------------------
+ f12d9127-1f1d-4ec3-8ca2-9d015f841e64 | 504836 | FAKE_SECRET_504836
+(1 row)
+```
+
+### Проверка 3. Проверка сериализованных байтов атрибута HTTP-сессии
+
+SQL-запрос:
+
+```sql
+SELECT
+    a.attribute_name,
+    octet_length(a.attribute_bytes) AS bytes_size,
+    position(convert_to('504836', 'UTF8') IN a.attribute_bytes) AS mark_position,
+    position(convert_to('FAKE_SECRET_504836', 'UTF8') IN a.attribute_bytes) AS secret_position,
+    encode(a.attribute_bytes, 'hex') AS serialized_data
+FROM spring_session s
+JOIN spring_session_attributes a
+    ON s.primary_id = a.session_primary_id
+WHERE s.session_id = 'c34592a0-2a9e-4611-8b05-9bf46026c64c'
+  AND a.attribute_name = 'testDataRef';
+```
+
+Результат:
+
+```text
+ attribute_name | bytes_size | mark_position | secret_position |                                    serialized_data
+----------------+------------+---------------+-----------------+----------------------------------------------------------------------------------------
+ testDataRef    |         43 |             0 |               0 | aced000574002466313264393132372d316631642d346563332d386361322d396430313566383431653634
+(1 row)
+```
+
+### Результаты проверки
+
+- UUID в атрибуте `testDataRef` соответствует UUID, полученному в браузере.
+- В таблице `private_session_data` найдена запись с тем же UUID.
+- MARK `504836` и секрет `FAKE_SECRET_504836` присутствуют в отдельной таблице.
+- В сериализованных байтах атрибута `testDataRef` MARK и секрет не обнаружены: `mark_position = 0`, `secret_position = 0`.
+- Размер сериализованного атрибута составляет 43 байта.
